@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valentine's for My Cutie</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #ff9a9e, #fecfef);
+            color: #fff;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            text-align: center;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .slide {
+            display: none;
+            position: relative;
+            max-width: 600px;
+            width: 90%;
+            padding: 30px;
+            box-sizing: border-box;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            transition: all 0.5s ease;
+        }
+        .slide.active {
+            display: block;
+        }
+        .heart {
+            position: absolute;
+            color: #ff6b9d;
+            font-size: 20px;
+            animation: fall 5s linear infinite;
+            z-index: -1; /* Behind cards */
+        }
+        @keyframes fall {
+            0% { top: -10px; opacity: 1; }
+            100% { top: 100vh; opacity: 0; }
+        }
+        .typing {
+            font-size: 2em;
+            border-right: 2px solid #fff;
+            animation: blink 1s infinite;
+        }
+        @keyframes blink {
+            0%, 50% { border-color: transparent; }
+            51%, 100% { border-color: #fff; }
+        }
+        .message {
+            font-size: 1.5em;
+            margin: 20px;
+        }
+        img {
+            max-width: 80%;
+            height: auto;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        button {
+            background: rgba(255, 107, 157, 0.8);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 10px 20px;
+            font-size: 1.2em;
+            border-radius: 10px;
+            cursor: pointer;
+            margin: 10px;
+            backdrop-filter: blur(5px);
+        }
+        button:hover {
+            background: rgba(255, 77, 122, 0.9);
+        }
+        .popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            color: #fff;
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            display: none;
+        }
+        iframe {
+            width: 80%;
+            height: 300px;
+            border: none;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- Falling Hearts Animation -->
+    <div id="hearts"></div>
+
+    <!-- Slide 1: Intro with Typing Animation -->
+    <div class="slide active" id="slide1">
+        <h1 class="typing" id="typing-text"></h1>
+        <button onclick="nextSlide(2)">Next</button>
+    </div>
+
+    <!-- Slide 2: Romantic Message -->
+    <div class="slide" id="slide2">
+        <h2>My Cutie,</h2>
+        <p class="message">Every moment with you feels like a dream. Your smile lights up my world, and I cherish every laugh we share. You're my everything.</p>
+        <img src="https://images.unsplash.com/photo-1518199266791-5375a83190b7?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Romantic couple">
+        <button onclick="nextSlide(3)">Next</button>
+    </div>
+
+    <!-- Slide 3: Music -->
+    <div class="slide" id="slide3">
+        <h2>Listen to Our Song</h2>
+        <p class="message">This Hindi romantic song reminds me of you – "Tum Hi Ho" by Arijit Singh. Let's dance to it forever!</p>
+        <iframe src="https://www.youtube.com/embed/Umqb9KENgmk" allowfullscreen></iframe>
+        <button onclick="nextSlide(4)">Next</button>
+    </div>
+
+    <!-- Slide 4: Another Romantic Message -->
+    <div class="slide" id="slide4">
+        <h2>My Love,</h2>
+        <p class="message">In your eyes, I see my future. You're the one who makes my heart skip a beat. I love you more than words can say.</p>
+        <img src="https://images.unsplash.com/photo-1522673607200-164d1b6ce486?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Romantic sunset">
+        <button onclick="nextSlide(5)">Next</button>
+    </div>
+
+    <!-- Slide 5: Proposal -->
+    <div class="slide" id="slide5">
+        <h2>Will You Be My Valentine Forever?</h2>
+        <p class="message">My Cutie, say yes and make me the happiest person alive!</p>
+        <button onclick="handleYes()">Yes</button>
+        <button onclick="handleNo()">No</button>
+    </div>
+
+    <!-- Popup for No Messages -->
+    <div class="popup" id="popup">
+        <p id="popup-message"></p>
+        <button onclick="closePopup()">Okay</button>
+    </div>
+
+    <script>
+        let currentSlide = 1;
+        let noCount = 0;
+        const noMessages = [
+            "Are you sure? Think about all the chocolates and cuddles!",
+            "Come on, my Cutie! We could have the best adventures together.",
+            "Please reconsider – my heart is beating just for you!",
+            "One more chance? You're my dream come true!",
+            "Okay, last try: Say yes, and I'll love you forever!"
+        ];
+
+        // Typing Animation for Slide 1
+        function typeText(text, element, speed = 100) {
+            let i = 0;
+            element.textContent = '';
+            const timer = setInterval(() => {
+                element.textContent += text[i];
+                i++;
+                if (i === text.length) clearInterval(timer);
+            }, speed);
+        }
+        typeText("This is for you my cutie", document.getElementById('typing-text'));
+
+        // Heart Fall Animation
+        function createHearts() {
+            const heartsContainer = document.getElementById('hearts');
+            for (let i = 0; i < 20; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'heart';
+                heart.textContent = '❤️';
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.animationDelay = Math.random() * 5 + 's';
+                heartsContainer.appendChild(heart);
+            }
+        }
+        createHearts();
+
+        // Slide Navigation
+        function nextSlide(slideNum) {
+            document.getElementById('slide' + currentSlide).classList.remove('active');
+            document.getElementById('slide' + slideNum).classList.add('active');
+            currentSlide = slideNum;
+        }
+
+        // Proposal Handlers
+        function handleNo() {
+            const popup = document.getElementById('popup');
+            const message = document.getElementById('popup-message');
+            message.textContent = noMessages[noCount % noMessages.length];
+            popup.style.display = 'block';
+            noCount++;
+        }
+
+        function handleYes() {
+            const popup = document.getElementById('popup');
+            const message = document.getElementById('popup-message');
+            message.textContent = "Yay! My Cutie, you just made my day! I love you endlessly! ❤️";
+            popup.style.display = 'block';
+        }
+
+        function closePopup() {
+            document.getElementById('popup').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
